@@ -1,0 +1,569 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.IO;
+using System.Xml.Serialization;
+using System.ComponentModel.Design;
+using System.Net.Http.Headers;
+using System.Web;
+using System.Globalization;
+using System.Threading;
+namespace ConsoleApp28
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            while (true)
+            {
+                bool regist = false;
+                bool menu = false;
+                bool isCorrect = false;
+                bool Correct2 = false;
+                bool continueProgram = Login(isCorrect, menu, Correct2, regist);
+                if (!continueProgram)
+                {
+                    break;
+                }
+            }
+        }
+        static bool Login(bool isCorrect, bool menu, bool Correct2, bool regist)
+        {
+            while (!menu)
+            {
+                Console.WriteLine("=============Forbidden Library===========");
+                Console.WriteLine("Are you Admin or Student?");
+                Console.WriteLine("[1]. Admin");
+                Console.WriteLine("[2]. Student");
+                Console.WriteLine("[3]. Register");
+                Console.WriteLine("[4]. Exit");
+                Console.WriteLine("==========================================");
+                Console.Write("Enter Choice: ");
+                string choice = Console.ReadLine();
+                if (choice == "1")
+                {
+                    menu = true;
+                    Adminlog(isCorrect, isCorrect, menu);
+                }
+                else if (choice == "2")
+                {
+                    menu = true;
+                    StudentLog(Correct2, isCorrect, menu);
+
+                }
+                else if (choice == "3")
+                {
+                    regis(isCorrect, Correct2, menu, regist);
+                }
+                else if (choice == "4")
+                {
+                    return false;
+                }
+                else
+                {
+                    Console.Clear();
+                    Console.WriteLine("Enter a valid choice (e.g 1, 2, 3 or 4)");
+                }
+            }
+            return true;
+        }
+        static void regis(bool isCorrect, bool Correct2, bool menu, bool regist)
+        {
+            Console.Clear();
+            while (!regist)
+            {
+                Console.WriteLine("========================================================");
+                Console.WriteLine("Are you registering as a Student y/n?");
+                Console.WriteLine();
+                Console.Write("Enter choice: ");
+                string choie = Console.ReadLine().ToUpper(); 
+                if (choie == "Y")
+                {
+                    Studentregis(Correct2, isCorrect, menu);
+                    regist = true;
+                }
+                else if (choie == "N")
+                {
+                    Console.Clear();
+                    return;
+                }
+                else
+                {
+                    Console.Clear();
+                    Console.WriteLine("Pls Enter a valid option (e.g Y or N)");
+                }
+            }
+        }
+        static bool Adminlog(bool isCorrect, bool Correct2, bool menu)
+        {
+            Console.Clear();
+            while (true)
+            {
+                while (!isCorrect)
+                {
+                    Console.WriteLine("===================");
+                    Console.Write("Enter Admin ID: ");
+                    string AdId = Console.ReadLine();
+                    Console.Write("Enter Password: ");
+                    string Adpass = Console.ReadLine();
+                    Console.Clear();
+                    string[] insert = File.ReadAllLines("AdminLogin.txt");
+                    foreach (string inser2 in insert)
+                    {
+                        string[] parts = inser2.Split(',');
+                        if (parts[0].Trim() == AdId && parts[1].Trim() == Adpass)
+                        {
+                            isCorrect = true;
+                            break;
+                        }
+                    }
+                    if (!isCorrect)
+                    {
+                        Console.Clear();
+                        Console.WriteLine("Invalid ID or Password");
+                    }
+                    while (isCorrect)
+                    {
+                        Console.WriteLine("[1]. Add new books");
+                        Console.WriteLine("[2]. View all books");
+                        Console.WriteLine("[3]. View pending book borrow requests");
+                        Console.WriteLine("[4]. Approve/decline book borrow request");
+                        Console.WriteLine("[5]. Go Back/Logout");
+                        Console.Write("Enter choice: ");
+                        string adchoice = Console.ReadLine();
+                        switch (adchoice)
+                        {
+                            case "1":
+                                Console.WriteLine("Add a book");
+                                Console.Write("Name of the book: ");
+                                string bookname = Console.ReadLine();
+                                Console.Write("Author: ");
+                                string author = Console.ReadLine();
+                                Console.Write("Genre: ");
+                                string genre = Console.ReadLine();
+                                Console.Write("Status:");
+                                string status = Console.ReadLine();
+                                string combo = bookname + "," + author + "," + genre + "," + status + ",None\n";
+                                File.AppendAllText("Available Books.txt", combo);
+                                Console.WriteLine("Press any key to go back");
+                                Console.ReadKey();
+                                Console.Clear();
+                                break;
+                            case "2":
+                                Console.WriteLine("Available Books");
+                                string[] availbook = File.ReadAllLines("Available Books.txt");
+                                Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4,-15}{5,20}", "#", "Title", "Author", "Genre", "Status", "Borrower"));
+                                Console.WriteLine();
+                                for (int i = 0; i < availbook.Length; i++)
+                                {
+                                    if (availbook[i] != "")
+                                    {
+                                        string[] ports = availbook[i].Split(',');
+                                        Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4,-15}{5,20}", (i + 1), ports[0], ports[1], ports[2], ports[3], ports[4]));
+                                    }
+                                }
+                                Console.WriteLine("Press any key to go back");
+                                Console.ReadKey();
+                                Console.Clear();
+                                break;
+                            case "3":
+                                Console.WriteLine("Pending Book Request");
+                                string[] pendingrequest = File.ReadAllLines("Pending borrow.txt");
+                                Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4,20}{5,20}", "#", "Title", "Author", "Genre", "Status", "Borrower"));
+                                for (int i = 0; i < pendingrequest.Length; i++)
+                                {
+                                    string[] ports2 = pendingrequest[i].Split(',');
+                                    Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4,20}{5,20}", (i + 1), ports2[0], ports2[1], ports2[2], ports2[3], ports2[4]));
+                                }
+                                Console.WriteLine("Press any key to go back");
+                                Console.ReadKey();
+                                Console.Clear();
+                                break;
+                            case "4":
+                                Console.WriteLine("Pending Book Request");
+                                List<string> pendingList = File.ReadAllLines("Pending borrow.txt").ToList();
+                                List<string> availableList = File.ReadAllLines("Available Books.txt").ToList();
+                                Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4,20}{5,20}", "#", "Title", "Author", "Genre", "Status", "Borrower"));
+                                for (int i = 0; i < pendingList.Count; i++)
+                                {
+                                    string[] parts = pendingList[i].Split(',');
+                                    Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4,20}{5,20}", (i + 1), parts[0], parts[1], parts[2], parts[3], parts[4]));
+                                }
+                                bool hap = false;
+                                for (int i = 0; i < pendingList.Count; i++)
+                                {
+                                    if (pendingList[i] != "")
+                                    {
+                                        string[] opium = pendingList[i].Split(',');
+                                        pendingList[i] = string.Join(",", opium);
+                                        hap = true;
+                                        break;
+
+                                    }
+                                }
+                                if (!hap)
+                                {
+                                    Console.WriteLine("You have no Borrowed books");
+                                    Console.WriteLine("Press any key to return");
+                                    Console.ReadKey();
+                                    Console.Clear();
+                                    break;
+                                }
+                                bool notdone = false;
+                                while (!notdone)
+                                {
+                                    Console.Write("Enter the # of the book: ");
+                                    string lok = Console.ReadLine();
+                                    if (lok == "")
+                                    {
+                                        Console.WriteLine("Input Cannot be empty");
+                                        continue;
+                                    }
+                                    int deci;
+                                    try
+                                    {
+                                        deci = int.Parse(lok) - 1;
+                                    }
+                                    catch
+                                    {
+                                        Console.WriteLine("Pls Enter a valid option");
+                                        continue;
+                                    }
+                                    if (deci >= 0 && deci < pendingList.Count)
+                                    {
+                                        string[] request = pendingList[deci].Split(',');
+
+                                        Console.Write("Enter 'A' to Approve or 'D' to Decline: ");
+                                        string choice = Console.ReadLine().ToUpper();
+                                        if (choice == "A")
+                                        {
+                                            //Updates Available Books
+                                            for (int i = 0; i < availableList.Count; i++)
+                                            {
+                                                string[] book = availableList[i].Split(',');
+
+                                                if (book[0] == request[0] && book[1] == request[1])
+                                                {
+                                                    book[3] = "Borrowed";
+                                                    book[4] = request[3]; // borrower name
+
+                                                    availableList[i] = string.Join(",", book);
+                                                    break;
+                                                }
+                                            }
+                                            Console.WriteLine($"Request for {request[0]} APPROVED");
+                                        }
+                                        else if (choice == "D")
+                                        {
+                                            Console.WriteLine($"Request for {request[0]} DECLINED");
+                                        }
+                                        notdone = true;
+                                        //Remove from Pending list txt file (for BOTH A and D)
+                                        pendingList.RemoveAt(deci);
+                                        //Saves the changes but as a whole
+                                        File.WriteAllLines("Available Books.txt", availableList);
+                                        File.WriteAllLines("Pending borrow.txt", pendingList);
+                                    }
+                                }
+                                Console.WriteLine("Press any key to go back");
+                                Console.ReadKey();
+                                Console.Clear();
+                                break;
+                            case "5":
+                                Console.Clear();
+                                Console.WriteLine("Logout Successfull");
+                                return true;
+                            default:
+                                Console.Clear();
+                                Console.WriteLine("Invalid option ");
+                                continue;
+                        }
+
+                    }
+                }
+            }
+        }
+        static void Studentregis(bool Correct2, bool isCorrect, bool menu)
+        {
+            bool help = false;
+            while (!help)
+            {
+                Console.WriteLine("==========Student Register==========");
+                Console.Write("Enter Username: ");
+                string username = Console.ReadLine();
+                Console.Write("Enter password: ");
+                string password2 = Console.ReadLine();
+                if (username.Trim() == "" || password2.Trim() == "")
+                {
+                    Console.Clear();
+                    Console.WriteLine("Username and password cannot be empty!");
+                }
+                else
+                {
+                    string entry = username + "," + password2 + "\n";
+                    File.AppendAllText("studentId.txt", entry);
+                    Console.Clear();
+                    Console.WriteLine($"Welcome: {username}");
+                    help = true;
+                    StudentLog(true, true, true);
+                    break;
+                }
+
+            }
+        }
+        static bool StudentLog(bool Correct2, bool isCorrect, bool menu)
+        {
+            string currentloggeduser = "";
+            while (true)
+            {
+                while (!Correct2)
+                {
+                    Console.Clear();
+                    Console.Write("Enter student ID: ");
+                    string studentId = Console.ReadLine();
+                    Console.Write("Enter Password: ");
+                    string password = Console.ReadLine();
+                    Console.Clear();
+                    string[] insert = File.ReadAllLines("StudentId.txt");
+                    if (studentId.Trim() == "" || password.Trim() == "")
+                    {
+                        Console.Clear();
+                        Console.WriteLine("StudentID or Password cannot be empty");
+                        continue;
+                    }
+                    foreach (string line in insert)
+                    {
+                        string[] parts = line.Split(',');
+                        if (parts[0] == studentId && parts[1] == password)
+                        {
+                            currentloggeduser = studentId;
+                            Correct2 = true;
+                            break;
+                        }
+                    }
+                    if (!Correct2)
+                    {
+                        Console.Clear();
+                        Console.WriteLine("Incorrect Password or username");
+                    }
+                }
+                while (Correct2)
+                {
+                    Console.WriteLine("======Student Access======");
+                    Console.WriteLine("[1]. View Available Books ");
+                    Console.WriteLine("[2]. Borrow a book ");
+                    Console.WriteLine("[3]. View Borrowed Books");
+                    Console.WriteLine("[4]. Return books");
+                    Console.WriteLine("[5]. Log Out/Logout");
+                    Console.Write("Enter choice: ");
+                    string choice = Console.ReadLine();
+                    switch (choice)
+                    {
+                        case "1":
+                            Console.WriteLine("Available Books");
+                            string[] availbook = File.ReadAllLines("Available Books.txt");
+                            Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4}", "#", "Title", "Author", "Genre", "Status"));
+                            Console.WriteLine();
+                            for (int i = 0; i < availbook.Length; i++)
+                            {
+                                if (availbook[i] != "")
+                                {
+                                    string[] ports = availbook[i].Split(',');
+                                    Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4}", (i + 1), ports[0], ports[1], ports[2], ports[3]));
+                                }
+                                else
+                                {
+                                    Console.WriteLine("Invalid Option");
+                                }
+                            }
+                            Console.WriteLine("Press any key to go back");
+                            Console.ReadKey();
+                            Console.Clear();
+                            break;
+                        case "2":
+                            Console.WriteLine("Available Books");
+                            string[] availbook2 = File.ReadAllLines("Available Books.txt");
+                            Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4}", "#", "Title", "Author", "Genre", "Status"));
+                            Console.WriteLine();
+
+                            for (int i = 0; i < availbook2.Length; i++)
+                            {
+                                if (availbook2[i] != "")
+                                {
+                                    string[] ports = availbook2[i].Split(',');
+                                    Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4}", (i + 1), ports[0], ports[1], ports[2], ports[3]));
+                                }
+                            }
+                            bool conje = false;
+                            while (!conje)
+                            {
+                                Console.WriteLine("Enter the # of the book you wish to borrow");
+                                string borrow = Console.ReadLine();
+                                if (borrow == "")
+                                {
+                                    Console.WriteLine("Input cannot be empty");
+                                    continue;
+                                }
+                                Console.Clear();
+                                int borr;
+                                try
+                                {
+                                    borr = int.Parse(borrow) - 1;
+                                }
+                                catch
+                                {
+                                    Console.WriteLine("Invalid option");
+                                    continue;
+                                }
+                                if (borr >= 0 && borr < availbook2.Length)
+                                {
+                                    string selectedLine = availbook2[borr];
+                                    string[] selectedPorts = selectedLine.Split(',');
+                                    Console.WriteLine("\nYou have selected:");
+                                    Console.WriteLine("================================================");
+                                    Console.WriteLine("Title: " + selectedPorts[0]);
+                                    Console.WriteLine("Author: " + selectedPorts[1]);
+                                    Console.WriteLine("Genre: " + selectedPorts[2]);
+                                    Console.WriteLine("Borrower: " + currentloggeduser);
+                                    string borrow2 = selectedPorts[0] + "," + selectedPorts[1] + "," + selectedPorts[2] + "," + "Pending" + "," + currentloggeduser + "\n";
+                                    File.WriteAllText("Pending borrow.txt", borrow2);
+                                    Console.WriteLine("request pending");
+                                    Console.WriteLine("================================================");
+                                    conje = true;
+                                    Console.WriteLine("Press any key to  go back");
+                                    Console.ReadKey();
+                                    Console.Clear();
+                                }
+                                else
+                                {
+                                    Console.WriteLine("Invalid Selection");
+                                }
+                            }
+                            break;
+                        case "3":
+                            Console.WriteLine("Borrowed Books");
+                            Console.WriteLine("======================================================================================================");
+                            string[] kop = File.ReadAllLines("Available Books.txt");
+                            Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4}{5,20}", "#", "Title", "Author", "Genre", "Status", "Borrower"));
+                            for (int i = 0; i < kop.Length; i++)
+                            {
+                                if (kop[i] != "")
+                                {
+                                    string[] ports = kop[i].Split(',');
+                                    if (ports[3] == "Borrowed" && ports[4] == currentloggeduser)
+                                    {
+                                        Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4,20}{5,20}", (i + 1), ports[0], ports[1], ports[2], ports[3], ports[4]));
+                                    }
+                                }
+                            }
+                            Console.WriteLine("=======================================================================================================");
+                            Console.WriteLine("Press any key to  go back");
+                            Console.ReadKey();
+                            Console.Clear();
+                            break;
+                        case "4":
+                            Console.WriteLine("Return books");
+                            Console.WriteLine("======================================================================================================");
+                            string[] kop2 = File.ReadAllLines("Available Books.txt");
+                            Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4}{5,20}", "#", "Title", "Author", "Genre", "Status", "Borrower"));
+                            for (int i = 0; i < kop2.Length; i++)
+                            {
+                                if (kop2[i] != "")
+                                {
+                                    string[] ports = kop2[i].Split(',');
+                                    if (ports[3] == "Borrowed" && ports[4] == currentloggeduser)
+                                    {
+                                        Console.WriteLine(String.Format("{0,-5}{1,-20}{2,-20}{3,-15}{4,20}{5,20}", (i + 1), ports[0], ports[1], ports[2], ports[3], ports[4]));
+                                    }
+                                }
+                            }
+
+                            bool hasBorrowed = false;
+                            for (int i = 0; i < kop2.Length; i++)
+                            {
+                                if (kop2[i] != "")
+                                {
+                                    string[] parts = kop2[i].Split(',');
+
+                                    if (parts[3] == "Borrowed" && parts[4] == currentloggeduser)
+                                    {
+                                        hasBorrowed = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (!hasBorrowed)
+                            {
+                                Console.WriteLine("You have no borrowed books.");
+                                Console.WriteLine("Press any key to go back...");
+                                Console.ReadKey();
+                                Console.Clear();
+                                break;
+                            }
+                            bool cont = false;
+                            while (!cont)
+                            {
+                                Console.Write("Enter the # of the book you wish to return: ");
+                                string input = Console.ReadLine();
+                                if (input == "")
+                                {
+                                    Console.WriteLine("Input cannot be empty. Try again.");
+                                    continue;
+                                }
+                                int choi;
+                                try
+                                {
+                                    choi = int.Parse(input) - 1;
+                                }
+                                catch
+                                {
+                                    Console.WriteLine("Please enter a valid number.");
+                                    continue;
+                                }
+                                if (choi >= 0 && choi < kop2.Length)
+                                {
+                                    string[] selected = kop2[choi].Split(',');
+
+                                    if (selected[3] == "Borrowed" && selected[4] == currentloggeduser)
+                                    {
+                                        selected[3] = "Available";
+                                        selected[4] = "None";
+
+                                        kop2[choi] = selected[0] + "," + selected[1] + "," + selected[2] + "," + selected[3] + "," + selected[4];
+
+                                        File.WriteAllLines("Available Books.txt", kop2);
+
+                                        Console.WriteLine("Book successfully returned!");
+                                        cont = true;
+                                    }
+                                    else
+                                    {
+                                        Console.WriteLine("You can only return books you borrowed.");
+                                    }
+                                }
+                                else
+                                {
+                                    Console.WriteLine("Invalid selection. Try again.");
+                                }
+                            }
+                            Console.WriteLine("Press any key to  go back");
+                            Console.ReadKey();
+                            Console.Clear();
+                            break;
+                        case "5":
+                            Console.Clear();
+                            Console.WriteLine("Logout Successfull");
+                            return true;
+                        default:
+                            Console.Clear();
+                            Console.WriteLine("Invalid Option");
+                            continue;
+                    }
+                }
+            }
+
+        }
+    }
+}
